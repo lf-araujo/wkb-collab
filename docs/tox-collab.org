@@ -139,7 +139,7 @@ convergence replace the relay -- no server, no relay, two addresses.
 - =M-x tox-share= (listen + print the tuntox command line for the peer),
   =M-x tox-join <host:port>=, =M-x tox-leave=
 - remote peers = colored cursor markers + name in the status line
-- =wkbctl tox-peers= so agents can drive sessions
+- =wkbenchless ctl tox-peers= so agents can drive sessions
 - a =#+TOX:= header makes the file its own invite; share the host's babel
   session (CRDT.el's remote-process idea)
 
