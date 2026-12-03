@@ -683,6 +683,7 @@ proc tick(app: var App; s: CollabSession) =
 
 # -- session lifecycle ---------------------------------------------------------
 proc endSession*(app: var App) =
+  ## Leave the shared editing session (as host: end it for everyone).
   if session == nil: return
   if session.isHost:
     for fd, p in session.peers.mpairs: p.sendLine(%*{"t": "bye"})
@@ -700,6 +701,9 @@ proc endSession*(app: var App) =
   app.msg = "collab: session ended"
 
 proc startShare*(app: var App) =
+  ## Share this buffer for live co-editing: others join with your address
+  ## (host:port on a LAN) or your Tox ID, shown in the status line. Edits
+  ## merge without conflicts.
   if session != nil:
     app.msg = "collab: already sharing (M-x tox-leave first)"; return
   if app.ed.fullText().len == 0:
@@ -787,6 +791,8 @@ proc extend*(app: var App) =
   defcommand("tox-share", "Share this buffer for collaborative editing", startShare)
   defcommand("tox-join", "Join a collab session (host:port or the host's tox ID)",
              proc(a: var App) =
+    ## Join a shared buffer: the address in a #+TOX_ADDRESS: header line,
+    ## else a host:port or Tox ID at the cursor, else asked for.
     # 1. an org header: #+TOX_ADDRESS: host:port
     for i in 0 ..< min(a.ed.getLineCount(), 30):
       let ln = a.ed.getLineText(i)
@@ -814,6 +820,9 @@ proc extend*(app: var App) =
   defcommand("tox-resolve",
     "Accept the reviewed divergence merge and resume sharing",
     proc (a: var App) =
+      ## After a reconnect, the two versions are merged into the buffer as
+      ## CriticMarkup for review: accept or reject the changes, then run this to
+      ## keep the result (changes left unresolved are accepted) and resume.
       if session == nil or not session.resolving:
         a.msg = "collab: no divergence to resolve"; return
       # unresolved tokens resolve as accepted (insertions kept); the
